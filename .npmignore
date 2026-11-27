@@ -220,3 +220,12 @@ buck-out/
 \.buckd/
 android/app/libs
 android/keystores/debug.keystore
+
+############
+# Repository-only files
+############
+package-lock.json
+*.tgz
+AGENTS.md
+lefthook.yml
+example/

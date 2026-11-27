@@ -81,3 +81,9 @@ android/keystores/debug.keystore
 # React Native Codegen
 ios/generated
 android/generated
+
+# npm pack output
+*.tgz
+
+# npm lockfile (this repository uses Yarn)
+package-lock.json

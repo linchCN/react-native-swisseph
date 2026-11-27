@@ -1,12 +1,10 @@
 import { StyleSheet, View, Text } from 'react-native';
-import { multiply } from 'react-native-swisseph';
-
-const result = multiply(3, 7);
+import { sweVersion } from 'react-native-swisseph';
 
 export default function App() {
   return (
     <View style={styles.container}>
-      <Text>Result: {result}</Text>
+      <Text>Swiss Ephemeris: {sweVersion()}</Text>
     </View>
   );
 }

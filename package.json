@@ -1,8 +1,8 @@
 {
   "name": "react-native-swisseph",
-  "version": "0.2.2",
-  "description": "swisseph",
-  "source": "./src/index.tsx",
+  "version": "0.3.0",
+  "description": "Synchronous Swiss Ephemeris JSI bindings for React Native, with iOS, Android and HarmonyOS support.",
+  "source": "./src/index.ts",
   "main": "./lib/commonjs/index.js",
   "module": "./lib/module/index.js",
   "types": "lib/typescript/src/index.d.ts",
@@ -40,8 +40,14 @@
   },
   "keywords": [
     "react-native",
+    "swiss-ephemeris",
+    "ephemeris",
+    "astrology",
+    "astronomy",
+    "jsi",
     "ios",
-    "android"
+    "android",
+    "harmonyos"
   ],
   "repository": {
     "type": "git",

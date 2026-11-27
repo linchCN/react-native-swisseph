@@ -11,55 +11,72 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 public class CopyAssetfiles {
-    String pattern;
-    Context ct;
+    private static final String TAG = "SwissephAssets";
+
+    private final String pattern;
+    private final Context ct;
 
     public CopyAssetfiles(String pattern, Context ct) {
         this.pattern = pattern;
         this.ct = ct;
     }
+
     public void copy() {
         AssetManager assetManager = ct.getAssets();
-        String[] files = null;
+        String[] files;
         try {
             files = assetManager.list("");
         } catch (IOException e) {
-            Log.e("tag", "Failed to get asset file list.", e);
+            Log.e(TAG, "Failed to get asset file list.", e);
+            return;
+        }
+        if (files == null || files.length == 0) {
+            Log.w(TAG, "No assets found to copy.");
+            return;
         }
 
-        String outdir = ct.getFilesDir() + File.separator + "/ephe";
-        new File(outdir).mkdirs();
-        outdir += File.separator;
+        File outdir = new File(ct.getFilesDir(), "ephe");
+        if (!outdir.exists() && !outdir.mkdirs()) {
+            Log.e(TAG, "Failed to create ephemeris directory: " + outdir);
+            return;
+        }
 
-        for(String filename : files) {
-            if (new File(outdir + filename).exists() || !filename.matches(pattern)) {
+        for (String filename : files) {
+            if (pattern == null || !filename.matches(pattern)) {
                 continue;
             }
 
-            InputStream in = null;
-            OutputStream out = null;
-            try {
-                in = assetManager.open(filename);
-
-                File outFile = new File(outdir, filename);
-
-                out = new FileOutputStream(outFile);
-                copyFile(in, out);
-                in.close();
-                in = null;
-                out.flush();
-                out.close();
-                out = null;
-            } catch(IOException e) {
-                Log.e("tag", "Failed to copy asset file: " + filename, e);
+            File outFile = new File(outdir, filename);
+            long assetSize = assetSize(assetManager, filename);
+            // Skip only when the copied file matches the packaged asset, so an app
+            // update replaces ephemeris files left behind by a previous version.
+            if (assetSize > 0 && outFile.length() == assetSize) {
+                continue;
             }
+            copyAsset(assetManager, filename, outFile);
         }
     }
-    private void copyFile(InputStream in, OutputStream out) throws IOException {
-        byte[] buffer = new byte[1024];
-        int read;
-        while((read = in.read(buffer)) != -1){
-            out.write(buffer, 0, read);
+
+    private static long assetSize(AssetManager assetManager, String filename) {
+        try (InputStream in = assetManager.open(filename)) {
+            return in.available();
+        } catch (IOException e) {
+            Log.e(TAG, "Failed to read asset: " + filename, e);
+            return -1;
+        }
+    }
+
+    private void copyAsset(AssetManager assetManager, String filename, File outFile) {
+        try (InputStream in = assetManager.open(filename);
+             OutputStream out = new FileOutputStream(outFile)) {
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = in.read(buffer)) != -1) {
+                out.write(buffer, 0, read);
+            }
+            out.flush();
+        } catch (IOException e) {
+            Log.e(TAG, "Failed to copy asset file: " + filename, e);
         }
     }
 }
